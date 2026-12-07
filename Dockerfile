@@ -1,7 +1,6 @@
-FROM dunglas/frankenphp:1-php8.4
+FROM php:8.2-apache
 
-RUN install-php-extensions mysqli pdo_mysql
+RUN docker-php-ext-install mysqli pdo pdo_mysql \
+    && docker-php-ext-enable mysqli
 
-WORKDIR /app/public
-
-COPY . /app/public
+COPY . /var/www/html/
