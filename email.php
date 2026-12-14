@@ -49,7 +49,7 @@ function kirim_email($ke, $nama, $subjek, $html, $teks, &$galat = '') {
     }
 #url api jang lupa
     
-    $url ='https://API. brevo.com' . '/v3/smtp/email'; #jangan lupa
+    $url ='https://API.brevo.com' . '/v3/smtp/email'; #jangan lupa
     $data = [
         'sender' => [
             'name'  => SMTP_FROM_NAMA,
