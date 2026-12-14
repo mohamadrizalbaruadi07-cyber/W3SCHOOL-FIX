@@ -47,7 +47,8 @@ function kirim_email($ke, $nama, $subjek, $html, $teks, &$galat = '') {
         $galat = 'BREVO_API_KEY belum diisi di Variables Railway.';
         return false;
     }
-
+#url api jang lupa
+    
     $url ='https://API. brevo.com' . '/v3/smtp/email';
     $data = [
         'sender' => [
