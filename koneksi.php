@@ -5,7 +5,7 @@ $pass = getenv('DB_PASSWORD') ?: '1109784cbf8f926ce3d0c381517aab81343eea72a51';
 $db   = getenv('DB_NAME') ?: 'TorangCoding_cavehadwho';
 $port = (int)(getenv('DB_PORT') ?: 61032);
 
-$conn = mysqli_connect($host, $user, $pass, $db, $port);
+$koneksi = mysqli_connect($host, $user, $pass, $db, $port);
 
 if (!$conn) {
     die("Koneksi ke Filess.io gagal: " . mysqli_connect_error());
