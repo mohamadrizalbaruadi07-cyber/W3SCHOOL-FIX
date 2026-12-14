@@ -7,6 +7,6 @@ $port = (int)(getenv('DB_PORT') ?: 61032);
 
 $koneksi = mysqli_connect($host, $user, $pass, $db, $port);
 
-if (!$conn) {
+if (!$koneksi) {
     die("Koneksi ke Filess.io gagal: " . mysqli_connect_error());
 }
