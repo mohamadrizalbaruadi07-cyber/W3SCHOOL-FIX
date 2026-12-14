@@ -1,6 +1,6 @@
 <?php
 $host = getenv('DB_HOST') ?: 'etixnx.h.filess.io';
-$user = getenv('DB_USER') ?: 'TorangCoding_cavehadwho;
+$user = getenv('DB_USER') ?: 'TorangCoding_cavehadwho';
 $pass = getenv('DB_PASSWORD') ?: ' 09784cbf8f926ce3d0c381517aab81343eea72a5 ';
 $db   = getenv('DB_NAME') ?: 'TorangCoding_cavehadwho';
 $port = (int)(getenv('DB_PORT') ?:61032);
