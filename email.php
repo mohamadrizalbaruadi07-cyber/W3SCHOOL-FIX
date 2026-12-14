@@ -48,7 +48,7 @@ function kirim_email($ke, $nama, $subjek, $html, $teks, &$galat = '') {
         return false;
     }
 
-    $url = 'https://brevo.com';
+    $url ='https://API. brevo.com' . '/v3/smtp/email';
     $data = [
         'sender' => [
             'name'  => SMTP_FROM_NAMA,
