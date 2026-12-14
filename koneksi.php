@@ -10,3 +10,4 @@ $koneksi = mysqli_connect($host, $user, $pass, $db, $port);
 if (!$koneksi) {
     die("Koneksi ke Filess.io gagal: " . mysqli_connect_error());
 }
+$koneksi = $conn;
