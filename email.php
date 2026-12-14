@@ -21,7 +21,7 @@ require_once __DIR__ . '/phpmailer/SMTP.php';
 
 /* ---------- ISI BAGIAN INI ---------- */
 define('SMTP_HOST', 'smtp.gmail.com');
-define('SMTP_PORT', 587);                          // 587 = STARTTLS, 465 = SSL
+define('SMTP_PORT', 465);                          // 587 = STARTTLS, 465 = SSL
 define('SMTP_USER', 'bolanonton076@gmail.com');        // alamat pengirim
 define('SMTP_PASS', 'xqdjplhhohgfazam');    // sandi aplikasi
 define('SMTP_FROM', SMTP_USER);
