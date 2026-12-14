@@ -1,35 +1,17 @@
 <?php
 /*
- * email.php - pengaturan SMTP dan fungsi pengiriman kode OTP.
+ * email.php - pengaturan Brevo HTTPS API dan fungsi pengiriman kode OTP.
  * Sertakan dengan: require 'email.php';
- *
- * CARA MEMAKAI GMAIL (gratis):
- *  1. Aktifkan "Verifikasi 2 Langkah" di akun Google yang akan dipakai mengirim.
- *  2. Buka https://myaccount.google.com/apppasswords lalu buat "Sandi aplikasi" (16 huruf).
- *  3. Isi SMTP_USER dengan alamat Gmail tersebut dan SMTP_PASS dengan sandi aplikasi itu
- *     (BUKAN sandi login Gmail biasa).
- *
- * JANGAN membagikan file ini atau mengunggahnya ke GitHub karena berisi sandi.
  */
 
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\Exception as MailException;
-
-require_once __DIR__ . '/phpmailer/Exception.php';
-require_once __DIR__ . '/phpmailer/PHPMailer.php';
-require_once __DIR__ . '/phpmailer/SMTP.php';
-
-/* ---------- ISI BAGIAN INI ---------- */
-define('SMTP_HOST', 'smtp.gmail.com');
-define('SMTP_PORT', 465);                          // 587 = STARTTLS, 465 = SSL
-define('SMTP_USER', 'bolanonton076@gmail.com');        // alamat pengirim
-define('SMTP_PASS', 'xqdjplhhohgfazam');    // sandi aplikasi
-define('SMTP_FROM', SMTP_USER);
+/* ---------- PENGATURAN PENGIRIM ---------- */
+define('BREVO_API_KEY', getenv('BREVO_API_KEY') ?: ''); // Mengambil otomatis dari Variables Railway
+define('SMTP_FROM', 'bolanonton076@gmail.com');           // Alamat Gmail yang terdaftar di Brevo
 define('SMTP_FROM_NAMA', defined('NAMA_SITUS') ? NAMA_SITUS : 'TorangCoding');
 
 // true = tampilkan alasan gagal kirim di halaman (untuk uji coba). Ubah ke false saat situs dipublikasikan.
 define('EMAIL_DEBUG', true);
-/* ------------------------------------ */
+/* ----------------------------------------- */
 
 // Aturan OTP
 define('OTP_BERLAKU',    600); // detik (10 menit)
@@ -59,37 +41,61 @@ function samarkan_email($email) {
     return substr($u, 0, min(2, strlen($u))) . str_repeat('*', max(1, strlen($u) - 2)) . '@' . $bagian[1];
 }
 
-/** Kirim email lewat SMTP. Mengembalikan true/false; alasan gagal ada di $galat. */
+/** Kirim email lewat Brevo HTTPS API. Mengembalikan true/false; alasan gagal ada di $galat. */
 function kirim_email($ke, $nama, $subjek, $html, $teks, &$galat = '') {
-    if (SMTP_USER === 'emailanda@gmail.com' || SMTP_PASS === 'sandi-aplikasi-16-huruf') {
-        $galat = 'SMTP belum diisi. Buka email.php lalu isi SMTP_USER dan SMTP_PASS.';
+    if (empty(BREVO_API_KEY)) {
+        $galat = 'BREVO_API_KEY belum diisi di Variables Railway.';
         return false;
     }
-    $m = new PHPMailer(true);
-    try {
-        $m->isSMTP();
-        $m->Host       = SMTP_HOST;
-        $m->SMTPAuth   = true;
-        $m->Username   = SMTP_USER;
-        $m->Password   = SMTP_PASS;
-        $m->SMTPSecure = (SMTP_PORT == 465) ? PHPMailer::ENCRYPTION_SMTPS : PHPMailer::ENCRYPTION_STARTTLS;
-        $m->Port       = SMTP_PORT;
-        $m->CharSet    = 'UTF-8';
-        $m->Timeout    = 15;
 
-        $m->setFrom(SMTP_FROM, SMTP_FROM_NAMA);
-        $m->addAddress($ke, $nama);
-        $m->isHTML(true);
-        $m->Subject = $subjek;
-        $m->Body    = $html;
-        $m->AltBody = $teks;
-        $m->send();
-        return true;
-    } catch (MailException $e) {
-        $galat = $m->ErrorInfo ?: $e->getMessage();
+    $url = 'https://brevo.com';
+    $data = [
+        'sender' => [
+            'name'  => SMTP_FROM_NAMA,
+            'email' => SMTP_FROM
+        ],
+        'to' => [
+            [
+                'email' => $ke,
+                'name'  => $nama ?: $ke
+            ]
+        ],
+        'subject'     => $subjek,
+        'htmlContent' => $html,
+        'textContent' => $teks
+    ];
+
+    $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+    curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+        'accept: application/json',
+        'api-key: ' . BREVO_API_KEY,
+        'content-type: application/json'
+    ]);
+
+    $response = curl_exec($ch);
+    $curlErr  = curl_error($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    if ($curlErr) {
+        $galat = 'Koneksi cURL gagal: ' . $curlErr;
         error_log('Gagal kirim email: ' . $galat);
         return false;
     }
+
+    if ($httpCode !== 201) {
+        $resData = json_decode($response, true);
+        $pesanBrevo = $resData['message'] ?? $response;
+        $galat = 'Brevo API Error (' . $httpCode . '): ' . $pesanBrevo;
+        error_log('Gagal kirim email: ' . $galat);
+        return false;
+    }
+
+    return true;
 }
 
 /** Kirim kode OTP verifikasi pendaftaran. */
